@@ -8,24 +8,27 @@ export default function Header() {
   const { setIsDark, saved } = useApp();
 
   return (
-    <header className="sticky top-0 z-[60] flex items-center justify-between border-b border-black/10 bg-ivory/90 px-[clamp(18px,4vw,48px)] py-4 backdrop-blur-md dark:border-white/10">
+    <header className="sticky top-0 z-[60] flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-black/10 bg-ivory/90 px-[clamp(16px,4vw,48px)] py-2.5 backdrop-blur-md dark:border-white/10 sm:py-4">
       <div
         role="button"
         tabIndex={0}
         onClick={() => navigate('/')}
         onKeyDown={(e) => e.key === 'Enter' && navigate('/')}
-        className="flex cursor-pointer items-center gap-2.5 font-serif text-[1.35rem] font-bold text-indigo dark:text-charcoal"
+        className="order-1 flex min-w-0 cursor-pointer items-center gap-2.5 font-serif text-[1.05rem] font-bold text-indigo dark:text-charcoal sm:text-[1.35rem]"
       >
         {/* Decorative: the wordmark beside it already names the site. */}
-        <img src="/logo-mark.png" alt="" width="34" height="34" className="h-[34px] w-[34px] shrink-0 object-contain" />
-        <span>
-          <span className="hidden sm:inline">Culture Click</span>
-          <small className="block text-[0.58rem] font-semibold uppercase tracking-[0.16em] text-saffron">India, storied</small>
+        <img src="/logo-mark.png" alt="" width="34" height="34" className="h-[30px] w-[30px] shrink-0 object-contain sm:h-[34px] sm:w-[34px]" />
+        <span className="min-w-0">
+          <span className="block truncate">Culture Click</span>
+          <small className="hidden text-[0.58rem] font-semibold uppercase tracking-[0.16em] text-saffron sm:block">India, storied</small>
         </span>
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="order-3 w-full sm:order-2 sm:w-auto">
         <SearchPanel />
+      </div>
+
+      <div className="order-2 flex items-center gap-2 sm:order-3 sm:gap-2.5">
         <button
           type="button"
           onClick={() => setIsDark((v) => !v)}

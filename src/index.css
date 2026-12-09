@@ -37,15 +37,39 @@
 html {
   scroll-behavior: smooth;
   /* Anchor jumps (#reviews, the journey steps on the account page) must not land underneath the
-     sticky header. This is the one place the offset belongs — every anchor gets it for free. */
-  scroll-padding-top: 84px;
+     sticky header. This is the one place the offset belongs — every anchor gets it for free.
+     On phones the header takes two rows (brand + buttons, then a full-width search), so the
+     offset is bigger there. */
+  scroll-padding-top: 128px;
+  /* iOS inflates text in landscape unless the adjustment is fixed. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* `clip` stops a stray wide element from giving the whole page a sideways scroll, without
+     breaking `position: sticky` the way `overflow-x: hidden` does. */
+  overflow-x: clip;
+}
+
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 84px;
+  }
 }
 
 body {
   background-color: var(--color-ivory);
   color: var(--color-charcoal);
   font-family: var(--font-sans);
+  overflow-x: clip;
   transition: background-color .3s ease, color .3s ease;
+}
+
+/* iOS Safari zooms the page when a focused input is smaller than 16px. */
+@media (max-width: 640px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 ::selection {
@@ -93,6 +117,9 @@ body {
 }
 
 /* Thin, theme-aware scrollbar for horizontal scrollers */
+.thin-scroll {
+  -webkit-overflow-scrolling: touch;
+}
 .thin-scroll::-webkit-scrollbar { height: 6px; }
 .thin-scroll::-webkit-scrollbar-thumb { background: var(--color-sand); border-radius: 999px; }
 
@@ -122,10 +149,12 @@ body {
   }
 }
 
-/* Touch-friendly tap targets */
+/* Touch-friendly tap targets. Only the height is forced: a 44px min-width made every small
+   icon and link wider than it is drawn, which pushed the header past the screen edge. */
 @media (hover: none) and (pointer: coarse) {
   button, [role="button"], a {
     min-height: 44px;
-    min-width: 44px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 }

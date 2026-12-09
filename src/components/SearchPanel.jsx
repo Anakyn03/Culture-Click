@@ -163,7 +163,7 @@ export default function SearchPanel() {
 
   return (
     <div ref={wrapRef} className="relative">
-      <div className="flex w-[min(340px,32vw)] items-center gap-2 rounded-full border border-transparent bg-sand px-3.5 py-2.5 focus-within:border-teal">
+      <div className="flex w-full items-center gap-2 rounded-full border border-transparent bg-sand px-3.5 py-2.5 focus-within:border-teal sm:w-[min(340px,32vw)]">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-none opacity-55" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4.3-4.3" />
@@ -209,7 +209,7 @@ export default function SearchPanel() {
       {open && (
         <div
           id="search-results"
-          className="absolute right-0 top-[calc(100%+10px)] z-[80] max-h-[70vh] w-[340px] overflow-auto rounded-[14px] border border-black/10 bg-surface shadow-[0_20px_50px_rgba(31,58,95,0.22)] dark:border-white/10"
+          className="absolute right-0 top-[calc(100%+10px)] z-[80] max-h-[65dvh] w-full overflow-auto overscroll-contain rounded-[14px] sm:max-h-[70vh] sm:w-[340px] border border-black/10 bg-surface shadow-[0_20px_50px_rgba(31,58,95,0.22)] dark:border-white/10"
         >
           {showEmptyState ? (
             <>
