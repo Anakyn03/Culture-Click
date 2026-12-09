@@ -93,7 +93,9 @@ export function resolvePhoto(photo, size = 'card') {
       candidates?.length > 1
         ? candidates.map((w) => `${atWidth(thumb, w)} ${w}w`).join(', ')
         : undefined,
-    // Attribution names the article whose lead image this is — the subject of the photo.
-    credit: photo.title ? `Wikimedia Commons · ${photo.title}` : 'Wikimedia Commons',
+    // Prefer the credit supplied by the gallery (the photographer and licence). Fall back to
+    // the article whose lead image this is, which is what the atlas had before Chitrashala.
+    credit:
+      photo.credit ?? (photo.title ? `Wikimedia Commons · ${photo.title}` : 'Wikimedia Commons'),
   };
 }

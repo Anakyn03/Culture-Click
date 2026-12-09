@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 const LINKS = [
   { to: '/', label: '🗺️ Map', end: true },
   { to: '/timeline', label: '📜 Heritage Timeline' },
+  { to: '/gallery', label: '🖼️ Chitrashala' },
   { to: '/festivals', label: '🎉 Festival Calendar' },
   { to: '/compare', label: '⚖️ Compare States' },
   { to: '/wishlist', label: '♡ Wishlist' },

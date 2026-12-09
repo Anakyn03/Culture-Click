@@ -31,11 +31,15 @@ export default function AuthButton() {
   }
 
   if (!user) {
+    // Night mode needs its own fill: `bg-sand` turns to #253145 while the header turns to
+    // #12181F, so the pill all but disappeared against it. Gold is the one accent that keeps the
+    // primary action legible on the dark header, and it matches the active tab and the sign-in
+    // submit button.
     return (
       <Link
         to="/login"
         title={isAuthEnabled ? 'Sign in' : configIssue}
-        className="flex h-[38px] items-center gap-2 rounded-full bg-sand px-3.5 text-[0.8rem] font-bold text-indigo transition-transform hover:-translate-y-0.5 hover:bg-gold dark:text-charcoal"
+        className="flex h-[38px] items-center gap-2 rounded-full bg-sand px-3.5 text-[0.8rem] font-bold text-indigo transition-transform hover:-translate-y-0.5 hover:bg-gold dark:bg-gold dark:text-indigo dark:hover:bg-gold/85"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />

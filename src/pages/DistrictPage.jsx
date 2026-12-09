@@ -4,6 +4,7 @@ import { useResource } from '../hooks/useResource';
 import { fetchState, stateKey } from '../lib/atlasApi';
 import { districtIn } from '../data/atlas';
 import { photoOf } from '../lib/photo';
+import { usePosterPhoto } from '../hooks/usePosterPhoto';
 import Card from '../components/Card';
 import PageHero from '../components/PageHero';
 import NumberedGrid from '../components/NumberedGrid';
@@ -25,6 +26,9 @@ export default function DistrictPage() {
 
   const { status, data, error, reload } = useResource(stateKey(stateId), () => fetchState(stateId));
 
+  // District heroes use the same gallery pool: own photographs, then the state's.
+  const poster = usePosterPhoto('district', districtId, null);
+
   if (status === 'loading') return <PageSkeleton rows={2} />;
   if (status === 'error') return <LoadError error={error} onRetry={reload} title="This district could not load" />;
 
@@ -38,7 +42,7 @@ export default function DistrictPage() {
   return (
     <div>
       <PageHero
-        photo={photoOf(d)}
+        photo={poster ?? photoOf(d)}
         imageName={d.name}
         eyebrow={`${s.name} District`}
         title={d.name}

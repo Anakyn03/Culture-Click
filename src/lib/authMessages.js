@@ -48,6 +48,11 @@ export function friendlyAuthError(message = '', code = null) {
       answer: 'Email sign-ups are switched off for this project. Enable them in Supabase → Authentication → Providers → Email.',
     },
     {
+      test: /email[_ ]provider[_ ]disabled|email logins are disabled|email signups are disabled/,
+      answer:
+        'Email sign-in is switched off for this project. Turn “Enable Email provider” back on in Supabase → Authentication → Providers, and leave “Confirm email” off.',
+    },
+    {
       test: /provider is not enabled|unsupported provider|provider_not_enabled|validation_failed/,
       answer: 'That sign-in provider is not enabled on this Supabase project yet. Switch it on in Supabase → Authentication → Providers.',
     },

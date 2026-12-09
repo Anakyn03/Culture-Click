@@ -22,6 +22,7 @@ export default function AuthForm({ onDone, next = '/' }) {
     resendConfirmation,
     isAuthEnabled,
     configIssue,
+    oauthProviders,
     authError,
     clearError,
   } = useAuth();
@@ -34,6 +35,12 @@ export default function AuthForm({ onDone, next = '/' }) {
   const [notice, setNotice] = useState('');
 
   const busy = pending !== null;
+
+  // Only offer a provider this project can actually complete a hop with — a button that leads
+  // to `{"error_code":"validation_failed"}` is worse than no button at all.
+  const showGoogle = Boolean(oauthProviders?.google);
+  const showGitHub = Boolean(oauthProviders?.github);
+  const socialUnavailable = oauthProviders !== null && !showGoogle && !showGitHub;
 
   function switchMode(next) {
     setMode(next);
@@ -120,24 +127,40 @@ export default function AuthForm({ onDone, next = '/' }) {
 
       {mode === 'choose' && (
         <div className="space-y-2.5">
-          <OAuthButton
-            onClick={() => run('google', () => signInWithGoogle(next))}
-            disabled={busy}
-            pending={pending === 'google'}
-            pendingLabel="Opening Google…"
-            icon={<GoogleMark />}
-            label="Continue with Google"
-          />
-          <OAuthButton
-            onClick={() => run('github', () => signInWithGitHub(next))}
-            disabled={busy}
-            pending={pending === 'github'}
-            pendingLabel="Opening GitHub…"
-            icon={<GitHubMark />}
-            label="Continue with GitHub"
-          />
+          {(showGoogle || showGitHub) && (
+            <>
+              {showGoogle && (
+                <OAuthButton
+                  onClick={() => run('google', () => signInWithGoogle(next))}
+                  disabled={busy}
+                  pending={pending === 'google'}
+                  pendingLabel="Opening Google…"
+                  icon={<GoogleMark />}
+                  label="Continue with Google"
+                />
+              )}
+              {showGitHub && (
+                <OAuthButton
+                  onClick={() => run('github', () => signInWithGitHub(next))}
+                  disabled={busy}
+                  pending={pending === 'github'}
+                  pendingLabel="Opening GitHub…"
+                  icon={<GitHubMark />}
+                  label="Continue with GitHub"
+                />
+              )}
 
-          <Divider />
+              <Divider />
+            </>
+          )}
+
+          {socialUnavailable && (
+            <p className="rounded-xl border border-black/10 bg-sand/70 px-3.5 py-2.5 text-[0.76rem] leading-relaxed opacity-70 dark:border-white/10">
+              Google and GitHub sign-in are not switched on for this project yet, so those buttons are
+              hidden. Email works — to enable them, add the provider in Supabase → Authentication →
+              Sign in / Providers.
+            </p>
+          )}
 
           <button type="button" onClick={() => switchMode('email')} className={BUTTON_BASE}>
             <MailMark />
@@ -305,8 +328,12 @@ export default function AuthForm({ onDone, next = '/' }) {
 
 /* ── Small controls, shared by every mode ─────────────────── */
 
+// The secondary rows ("Sign in with email", "Sign up", the OAuth providers) sit on a
+// `bg-surface` card, so in night mode their own `bg-surface` fill vanished and only a 10%
+// border was left holding the shape. A faint light fill plus a stronger border keeps them
+// visibly clickable without competing with the gold submit button.
 const BUTTON_BASE =
-  'flex w-full items-center justify-center gap-3 rounded-xl border border-black/10 bg-surface px-4 py-3 text-[0.88rem] font-bold text-indigo transition-colors hover:border-indigo/30 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:text-charcoal';
+  'flex w-full items-center justify-center gap-3 rounded-xl border border-black/10 bg-surface px-4 py-3 text-[0.88rem] font-bold text-indigo transition-colors hover:border-indigo/30 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/20 dark:bg-white/[0.06] dark:text-charcoal dark:hover:border-gold/50';
 
 function Spinner() {
   return (

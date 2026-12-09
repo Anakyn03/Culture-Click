@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppProvider';
 import { AuthProvider } from './context/AuthProvider';
 import { AtlasProvider } from './context/AtlasProvider';
@@ -20,6 +20,8 @@ const FestivalsPage = lazy(() => import('./pages/FestivalsPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
+const GalleryPage = lazy(() => import('./pages/GalleryPage'));
+const CreditsPage = lazy(() => import('./pages/CreditsPage'));
 
 // Kept as thunks (not the lazy components) so prefetching cannot accidentally mount them.
 const loaders = [
@@ -34,6 +36,8 @@ const loaders = [
   () => import('./pages/LoginPage'),
   () => import('./pages/ResetPasswordPage'),
   () => import('./pages/AccountPage'),
+  () => import('./pages/GalleryPage'),
+  () => import('./pages/CreditsPage'),
 ];
 
 /**
@@ -101,6 +105,8 @@ export default function App() {
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/reset-password" element={<ResetPasswordPage />} />
                     <Route path="/account" element={<AccountPage />} />
+                    <Route path="/gallery" element={<GalleryPage />} />
+                    <Route path="/credits" element={<CreditsPage />} />
                     <Route path="*" element={<HomePage />} />
                   </Routes>
                 </Suspense>
@@ -111,7 +117,12 @@ export default function App() {
                   © Culture Click — an interactive prototype. Not a booking platform; a living atlas
                   of India&apos;s culture.
                 </div>
-                <div>Made for wandering minds · {new Date().getFullYear()}</div>
+                <div className="flex flex-wrap items-center gap-4">
+                  <Link to="/credits" className="hover:underline">
+                    Photo credits &amp; licences
+                  </Link>
+                  <span>Made for wandering minds · {new Date().getFullYear()}</span>
+                </div>
               </footer>
             </div>
           </BrowserRouter>

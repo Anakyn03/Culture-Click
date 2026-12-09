@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { useResource } from '../hooks/useResource';
 import { fetchState, stateKey } from '../lib/atlasApi';
 import { photoOf } from '../lib/photo';
+import { usePosterPhoto } from '../hooks/usePosterPhoto';
 import Card from '../components/Card';
 import PageHero from '../components/PageHero';
 import StatStrip from '../components/StatStrip';
@@ -13,6 +14,10 @@ export default function StatePage() {
   const { saved, toggleSaved } = useApp();
 
   const { status, data, error, reload } = useResource(stateKey(stateId), () => fetchState(stateId));
+
+  // The state hero draws from the gallery: its own photographs first, then its places'.
+  // Until the gallery has any, this is the untouched `photo_set` poster.
+  const poster = usePosterPhoto('state', stateId, null);
 
   if (status === 'loading') return <PageSkeleton rows={2} />;
   if (status === 'error') return <LoadError error={error} onRetry={reload} title="This state could not load" />;
@@ -25,7 +30,7 @@ export default function StatePage() {
   return (
     <div>
       <PageHero
-        photo={photoOf(s)}
+        photo={poster ?? photoOf(s)}
         imageName={s.name}
         eyebrow={`${s.region} India`}
         title={s.name}

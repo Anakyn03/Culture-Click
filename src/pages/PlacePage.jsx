@@ -5,7 +5,9 @@ import { useResource } from '../hooks/useResource';
 import { fetchPlace, placeKey } from '../lib/atlasApi';
 import { formatYear, wikipediaUrl } from '../data/atlas';
 import { photoOf } from '../lib/photo';
+import { usePosterPhoto } from '../hooks/usePosterPhoto';
 import PageHero from '../components/PageHero';
+import GallerySection from '../components/GallerySection';
 import StatStrip from '../components/StatStrip';
 import NumberedGrid from '../components/NumberedGrid';
 import Tabs, { TabPanel } from '../components/Tabs';
@@ -55,6 +57,10 @@ export default function PlacePage() {
   const { saved, toggleSaved, rememberPlace } = useApp();
 
   const { status, data, error, reload } = useResource(placeKey(placeId), () => fetchPlace(placeId));
+
+  // The hero prefers the gallery's pool and falls back to the atlas photo set, so the
+  // poster improves on its own as photographs are credited — no page change needed.
+  const poster = usePosterPhoto('place', placeId, null);
 
   // Both pieces of local UI state are keyed by the place they belong to, so navigating to a
   // different place resets the tab and the share label during render — no reset effect, and
@@ -110,7 +116,7 @@ export default function PlacePage() {
   return (
     <div>
       <PageHero
-        photo={photoOf(p)}
+        photo={poster ?? photoOf(p)}
         imageName={p.name}
         eyebrow={`${p.type} · ${d.name}, ${s.name}`}
         title={p.name}
@@ -314,15 +320,26 @@ export default function PlacePage() {
 
       {activeTab === 'gallery' && (
         <TabPanel id="gallery" idPrefix="tab" className="px-[clamp(18px,4vw,48px)] pb-10">
-          <div className="flex items-center gap-2.5 rounded-2xl border-[1.5px] border-dashed border-black/15 px-[18px] py-4 text-[0.82rem] opacity-70 dark:border-white/15">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="M21 15l-5-5L5 21" />
-            </svg>
-            A full photo gallery is being curated for each place. Every image across the atlas is
-            a Wikimedia Commons lead image, credited in its caption.
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-serif text-[1.4rem] text-indigo dark:text-charcoal">
+                Photographs of {p.name}
+              </h2>
+              <p className="mt-1 text-[0.84rem] opacity-70">
+                Every image carries the name of the photographer who made it.
+              </p>
+            </div>
+            <Link to={`/gallery?state=${s.id}`} className="text-[0.82rem] font-bold text-teal hover:underline">
+              Browse Chitrashala →
+            </Link>
           </div>
+          <GallerySection
+            kind="place"
+            entityId={p.id}
+            limit={12}
+            columns="sm:grid-cols-2 lg:grid-cols-3"
+            emptyNote={`No photograph of ${p.name} in the gallery yet — the lead image above is still the atlas photo.`}
+          />
         </TabPanel>
       )}
 

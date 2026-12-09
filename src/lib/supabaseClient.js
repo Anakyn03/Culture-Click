@@ -21,6 +21,11 @@ import { createClient } from '@supabase/supabase-js';
 const url = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
+/** The validated project URL and anon key, exported for the handful of plain REST calls the
+ * SDK does not wrap (the public auth settings endpoint). */
+export const supabaseUrl = url;
+export const supabaseAnonKey = anonKey;
+
 const PROJECT_URL = /^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/
 const JWT = /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/;
 const PLACEHOLDER = /your|example|placeholder|xxx|changeme|todo/i;

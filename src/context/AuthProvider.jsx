@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase, isSupabaseConfigured, supabaseConfigIssue } from '../lib/supabaseClient';
+import {
+  supabase,
+  supabaseUrl,
+  supabaseAnonKey,
+  isSupabaseConfigured,
+  supabaseConfigIssue,
+} from '../lib/supabaseClient';
 import { friendlyAuthError } from '../lib/authMessages';
 import { AuthContext } from './AuthContext';
 
@@ -25,6 +31,36 @@ export function AuthProvider({ children }) {
   const [loadedProfile, setLoadedProfile] = useState({ userId: null, data: null });
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [authError, setAuthError] = useState(null);
+  // Which social providers this project actually has switched on, or `null` while unknown.
+  // Supabase publishes this on a public endpoint (no token needed), and it decides whether the
+  // OAuth buttons are offered at all: with a provider switched off, clicking the button leaves
+  // the app for a raw JSON page (`Unsupported provider: provider is not enabled`) that no
+  // amount of client code can style or recover from — the browser has already navigated away.
+  const [oauthProviders, setOauthProviders] = useState(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+
+    let cancelled = false;
+
+    fetch(`${supabaseUrl}/auth/v1/settings`, { headers: { apikey: supabaseAnonKey } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((settings) => {
+        if (cancelled) return;
+        setOauthProviders({
+          google: Boolean(settings?.external?.google),
+          github: Boolean(settings?.external?.github),
+        });
+      })
+      // Unknown is treated as "off": a button that dead-ends is worse than one that is absent.
+      .catch(() => {
+        if (!cancelled) setOauthProviders({ google: false, github: false });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined;
@@ -203,6 +239,7 @@ export function AuthProvider({ children }) {
         loading,
         isAuthEnabled: isSupabaseConfigured,
         configIssue: supabaseConfigIssue,
+        oauthProviders,
         authError,
         clearError,
         signInWithGoogle,

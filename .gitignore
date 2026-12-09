@@ -38,3 +38,6 @@ dev-server.log
 # local-only setup notes (kept on disk, never pushed)
 GUIDE-SIGN-IN.md
 SETUP-FROM-SCRATCH.md
+
+.vercel
+.env*
