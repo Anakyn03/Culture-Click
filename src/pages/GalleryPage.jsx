@@ -6,8 +6,10 @@ import GalleryGrid from '../components/GalleryGrid';
 
 /** Rows per request. Wide, because the server groups rows by subject. */
 const PAGE_SIZE = 240;
-/** How many photographs of one place get a slot before another place does. */
-const PER_SUBJECT = 3;
+/** How many new photographs one press adds. */
+const BATCH = 10;
+/** One photograph per place. A place never takes two slots, so no place repeats. */
+const PER_SUBJECT = 1;
 
 const KIND_OPTIONS = [
   { value: '', label: 'Everything' },
@@ -56,9 +58,8 @@ export default function GalleryPage() {
     return () => clearTimeout(timer);
   }, [creditDraft, setParams]);
 
-  // The grid pages through the gallery instead of stopping at one screenful. It used to show
-  // fifty photographs with no way to reach the other thirteen hundred. Rows arrive grouped by
-  // subject, so each request is wide, and at most three photographs of one place take a slot.
+  // The grid shows ten photographs at a time and grows by ten. Rows arrive grouped by subject,
+  // so each request is wide, and only one photograph of a place takes a slot.
   const filters = useMemo(
     () => ({ stateId: stateId || null, kind: kind || null, photographer: credit || null }),
     [stateId, kind, credit]
@@ -74,6 +75,10 @@ export default function GalleryPage() {
     error: null,
   });
   const [loadingMore, setLoadingMore] = useState(false);
+  // How many photographs the page is allowed to show. It starts at ten and grows by ten.
+  // The key keeps the count for one set of filters only: new filters start again at ten.
+  const [page, setPage] = useState({ key: null, count: BATCH });
+  const visible = page.key === filterKey ? page.count : BATCH;
 
   // `raw` counts the rows the server returned, which is what the next offset is measured in.
   // `photos` holds the same rows with copies of one file removed.
@@ -105,16 +110,20 @@ export default function GalleryPage() {
   const view =
     feed.key === filterKey ? feed : { status: 'loading', photos: [], raw: 0, hasMore: true, error: null };
 
-  // While there is more to load, three photographs per place keeps the page varied. Once the
-  // last page has arrived, the cap is lifted so the remaining photographs are reachable —
-  // hiding them behind a cap was the same dead end as having no button at all.
-  const shown = useMemo(
-    () => (view.hasMore ? spreadPhotos(view.photos, PER_SUBJECT, Infinity) : view.photos),
-    [view.photos, view.hasMore]
-  );
+  // One photograph per place, always. Photographs of one place look alike, so a second
+  // shot of the same temple only made the grid repeat itself.
+  const places = useMemo(() => spreadPhotos(view.photos, PER_SUBJECT, Infinity), [view.photos]);
+  const shown = useMemo(() => places.slice(0, visible), [places, visible]);
+
+  // True while there are more photographs to show: more in this page of rows, or more rows.
+  const more = places.length > visible || view.hasMore;
 
   async function loadMore() {
-    if (loadingMore || !view.hasMore || view.status !== 'ready') return;
+    if (loadingMore || view.status !== 'ready') return;
+    const target = visible + BATCH;
+    setPage({ key: filterKey, count: target });
+    // Ten more places are already in hand, so no request is needed.
+    if (places.length >= target || !view.hasMore) return;
     setLoadingMore(true);
     try {
       const { photos } = await fetchGalleryPhotos({
@@ -160,7 +169,7 @@ export default function GalleryPage() {
           {view.status === 'ready' ? (
             <span>
               <b className="text-indigo dark:text-charcoal">{shown.length}</b> photograph
-              {shown.length === 1 ? '' : 's'} {filtered ? 'matching these filters' : 'shown here'}
+              {shown.length === 1 ? '' : 's'}, each of a different place
             </span>
           ) : (
             <span>loading…</span>
@@ -260,7 +269,7 @@ export default function GalleryPage() {
         />
       </div>
 
-      {view.status === 'ready' && view.hasMore && (
+      {view.status === 'ready' && more && (
         <div className="mt-8 flex justify-center">
           <button
             type="button"
@@ -268,7 +277,7 @@ export default function GalleryPage() {
             disabled={loadingMore}
             className="rounded-full bg-indigo px-6 py-3 text-[0.86rem] font-bold text-white transition-colors hover:bg-indigo/90 disabled:opacity-60 dark:bg-gold dark:text-indigo"
           >
-            {loadingMore ? 'Loading…' : 'Load more photographs'}
+            {loadingMore ? 'Loading…' : 'Show 10 more'}
           </button>
         </div>
       )}
