@@ -128,9 +128,14 @@ body {
 
    The same horizontal padding was written out on every page and section
    (`px-[clamp(18px,4vw,48px)]`), which made the class strings hard to read.
+
+   It sits in the `components` layer, below `utilities`: an unlayered class would beat
+   every `px-*` utility on the same element and confuse the next person to edit it.
    ============================================================ */
-.page-x {
-  padding-inline: clamp(18px, 4vw, 48px);
+@layer components {
+  .page-x {
+    padding-inline: clamp(18px, 4vw, 48px);
+  }
 }
 
 /* ============================================================

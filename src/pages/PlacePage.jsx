@@ -405,9 +405,8 @@ export default function PlacePage() {
         </div>
       </div>
 
-      {/* Clears the fixed action bar on narrow screens so the last row is never covered. */}
-      <div className="h-[76px] lg:hidden" aria-hidden="true" />
-
+      {/* The shell reserves the action bar's height below the footer, so no spacer is needed
+          here — the last row and the footer both clear the bar. */}
       <PlaceActionBar
         placeId={p.id}
         placeName={p.name}

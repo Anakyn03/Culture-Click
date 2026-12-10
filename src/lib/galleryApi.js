@@ -105,6 +105,7 @@ export async function fetchGalleryPhotos({
   photographer = null,
   limit = 60,
   offset = 0,
+  dedupe = true,
 } = {}) {
   const data = await rpc('gallery_photos', {
     p_kind: kind || null,
@@ -115,7 +116,9 @@ export async function fetchGalleryPhotos({
     p_offset: offset,
   });
   const photos = Array.isArray(data?.photos) ? data.photos : [];
-  return { total: Number(data?.total) || 0, photos: uniquePhotos(photos) };
+  // A caller that pages through the results needs the raw rows: de-duplicating here would make
+  // its offset count smaller than the number of rows the server actually returned.
+  return { total: Number(data?.total) || 0, photos: dedupe ? uniquePhotos(photos) : photos };
 }
 
 export const posterKey = (kind, id) => `posters:${kind}:${id}:${photoBucket()}`;
@@ -137,9 +140,63 @@ export function fetchPosterPhotos(kind, id) {
 
 export const creditsKey = (bucket = photoBucket()) => `gallery-credits:${bucket}`;
 
-/** Every photographer/licence pair with a count. Throws, so the credits page can say why. */
+/**
+ * Every photographer/licence pair with a count.
+ *
+ * Built from the `photos` rows rather than from `gallery_credits()`: that function counts
+ * rows, and the same file is stored once for a place and again for its state, so its totals
+ * were higher than the number of pictures the gallery actually shows. Counting distinct files
+ * here makes the credits page agree with the grid.
+ *
+ * One page of 1000 rows per request, the PostgREST limit; the gallery is a few thousand rows
+ * at most and this page is visited rarely.
+ */
 export function fetchGalleryCredits() {
-  return once(creditsKey(), () =>
-    rpc('gallery_credits').then((data) => (Array.isArray(data) ? data : []))
-  );
+  return once(creditsKey(), async () => {
+    if (!isSupabaseConfigured) {
+      throw new Error(supabaseConfigIssue ?? 'The content database is not configured.');
+    }
+
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from('photos')
+        .select('photographer, license, license_url, url')
+        .eq('status', 'approved')
+        .range(from, from + 999);
+      if (error) {
+        throw new Error(MISSING_SCHEMA.test(error.message) ? GALLERY_SETUP_MESSAGE : error.message);
+      }
+      rows.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+
+    const seenFiles = new Set();
+    const credits = new Map();
+
+    for (const row of rows) {
+      const file = fileKey(row.url);
+      if (file) {
+        if (seenFiles.has(file)) continue;
+        seenFiles.add(file);
+      }
+
+      const id = `${row.photographer}|${row.license}`;
+      const current = credits.get(id);
+      if (current) {
+        current.count += 1;
+      } else {
+        credits.set(id, {
+          photographer: row.photographer,
+          license: row.license,
+          licenseUrl: row.license_url ?? null,
+          count: 1,
+        });
+      }
+    }
+
+    return [...credits.values()].sort(
+      (a, b) => a.photographer.localeCompare(b.photographer) || String(a.license).localeCompare(String(b.license))
+    );
+  });
 }
