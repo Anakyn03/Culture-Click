@@ -12,7 +12,7 @@ import EmptyState from './EmptyState';
 /** Placeholder in the shape of the page that is coming, so the layout doesn't jump. */
 export function PageSkeleton({ rows = 3 }) {
   return (
-    <div className="px-[clamp(18px,4vw,48px)] pt-[18px]" aria-busy="true" aria-live="polite">
+    <div className="page-x pt-[18px]" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading…</span>
       <div className="skeleton h-[320px] w-full rounded-[24px]" />
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

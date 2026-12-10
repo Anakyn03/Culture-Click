@@ -16,7 +16,7 @@ export default function ContinueJourney() {
 
   return (
     <section aria-labelledby="continue-heading" className="pt-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 px-[clamp(18px,4vw,48px)] pb-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 page-x pb-1.5">
         <div>
           <h2 id="continue-heading" className="font-serif text-[clamp(1.3rem,2.2vw,1.7rem)] text-indigo dark:text-charcoal">
             Pick up where you left off
@@ -33,7 +33,7 @@ export default function ContinueJourney() {
       </div>
 
       <div
-        className="thin-scroll flex gap-4 overflow-x-auto px-[clamp(18px,4vw,48px)] pb-2 pt-4"
+        className="thin-scroll flex gap-4 overflow-x-auto page-x pb-2 pt-4"
         style={{ scrollSnapType: 'x proximity' }}
       >
         {recentPlaces.map((place) => (

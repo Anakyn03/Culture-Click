@@ -128,7 +128,7 @@ export default function ReviewSection({ placeId, placeName, tab, onTabChange }) 
   ]
 
   return (
-    <section id="reviews" aria-labelledby="reviews-heading" className="scroll-mt-[76px] px-[clamp(18px,4vw,48px)] pb-10">
+    <section id="reviews" aria-labelledby="reviews-heading" className="scroll-mt-[76px] page-x pb-10">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="reviews-heading" className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">
           Traveller reviews

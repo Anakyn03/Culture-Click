@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured, supabaseConfigIssue } from './supabaseClient';
-import { photoBucket } from './photo';
+import { fileKey, photoBucket } from './photo';
 
 /**
  * Chitrashala reads.
@@ -18,6 +18,48 @@ import { photoBucket } from './photo';
 
 const MISSING_SCHEMA =
   /does not exist|schema cache|Could not find the function|relation .* does not exist|PGRST202/i;
+
+/** How specific a subject is: a place beats its district, a district beats its state. */
+const KIND_RANK = { place: 0, district: 1, state: 2 };
+
+/**
+ * One entry per file.
+ *
+ * The same photograph is stored more than once when it shows both a place and the state it
+ * sits in (the state's rotation borrows its places' photographs). The gallery showed those
+ * as separate pictures, which is why one image appeared several times. The most specific
+ * row wins, and the first-seen order is kept.
+ */
+export function uniquePhotos(photos) {
+  const kept = new Map();
+  for (const photo of photos) {
+    const key = fileKey(photo?.url);
+    if (!key) continue;
+    const current = kept.get(key);
+    if (!current || (KIND_RANK[photo.kind] ?? 9) < (KIND_RANK[current.kind] ?? 9)) {
+      kept.set(key, photo);
+    }
+  }
+  return [...kept.values()];
+}
+
+/**
+ * Spread a page across subjects, so one place with fifteen photographs cannot fill it.
+ * Rows arrive grouped by subject, so this keeps the first `perSubject` of each.
+ */
+export function spreadPhotos(photos, perSubject = 3, limit = 60) {
+  const counts = new Map();
+  const out = [];
+  for (const photo of photos) {
+    const subject = `${photo.kind}:${photo.entityId}`;
+    const seen = counts.get(subject) ?? 0;
+    if (seen >= perSubject) continue;
+    counts.set(subject, seen + 1);
+    out.push(photo);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
 
 export const GALLERY_SETUP_MESSAGE =
   'The gallery is not set up yet. Run supabase/gallery.sql in the Supabase SQL Editor.';
@@ -72,7 +114,8 @@ export async function fetchGalleryPhotos({
     p_limit: limit,
     p_offset: offset,
   });
-  return { total: Number(data?.total) || 0, photos: Array.isArray(data?.photos) ? data.photos : [] };
+  const photos = Array.isArray(data?.photos) ? data.photos : [];
+  return { total: Number(data?.total) || 0, photos: uniquePhotos(photos) };
 }
 
 export const posterKey = (kind, id) => `posters:${kind}:${id}:${photoBucket()}`;
@@ -85,8 +128,8 @@ export const posterKey = (kind, id) => `posters:${kind}:${id}:${photoBucket()}`;
 export function fetchPosterPhotos(kind, id) {
   if (!kind || !id) return Promise.resolve([]);
   return once(posterKey(kind, id), () =>
-    rpc('poster_photos', { p_kind: kind, p_entity_id: id, p_limit: 6 })
-      .then((data) => (Array.isArray(data) ? data : []))
+    rpc('poster_photos', { p_kind: kind, p_entity_id: id, p_limit: 8 })
+      .then((data) => uniquePhotos(Array.isArray(data) ? data : []))
       // A hero must never break because the gallery has not been created yet.
       .catch(() => [])
   );

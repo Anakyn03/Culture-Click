@@ -31,7 +31,7 @@ export default function TimelinePage() {
 
   return (
     <div>
-      <div className="px-[clamp(18px,4vw,48px)] pb-1.5 pt-8">
+      <div className="page-x pb-1.5 pt-8">
         <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Heritage timeline</h2>
         <p className="mt-1">
           {data?.total ?? events.length} dated events catalogued across all states and Union

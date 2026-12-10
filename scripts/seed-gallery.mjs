@@ -28,10 +28,11 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { licenseOk, loadEnv, safeUrl, stripHtml, yearOf } from './lib/commons.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = resolve(ROOT, 'data', 'states');
@@ -54,19 +55,7 @@ const LIMIT = Number(args.limit) || Infinity;
 // Credentials (only needed to write)
 // ---------------------------------------------------------------------------
 
-function loadEnvFile() {
-  const path = resolve(ROOT, '.env.local');
-  if (!existsSync(path)) return {};
-  const out = {};
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    if (/^\s*#/.test(line)) continue;
-    const match = /^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (match) out[match[1]] = match[2].replace(/^["']|["']$/g, '');
-  }
-  return out;
-}
-
-const fileEnv = loadEnvFile();
+const fileEnv = loadEnv(ROOT);
 const readEnv = (key) => process.env[key] || fileEnv[key];
 const SUPABASE_URL = readEnv('SUPABASE_URL') || readEnv('VITE_SUPABASE_URL');
 const SERVICE_KEY = readEnv('SUPABASE_SERVICE_ROLE_KEY');
@@ -142,37 +131,6 @@ for (const doc of documents) {
 // Commons metadata
 // ---------------------------------------------------------------------------
 
-const ALLOWED_LICENSES = [
-  /^cc0/i,
-  /^public domain/i,
-  /^pd\b/i,
-  /^cc[ -]by[ -]sa[ -]?\d/i,
-  /^cc[ -]by[ -]?\d/i,
-];
-
-const isAllowed = (license) => Boolean(license) && ALLOWED_LICENSES.some((pattern) => pattern.test(license));
-
-const stripHtml = (value) =>
-  String(value ?? '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-function safeUrl(value) {
-  const text = stripHtml(value);
-  const match = /https?:\/\/[^\s"'<>]+/.exec(text);
-  return match ? match[0] : null;
-}
-
-function yearOf(value) {
-  const match = /\b(1[89]\d{2}|20\d{2})\b/.exec(stripHtml(value));
-  return match ? Number(match[1]) : null;
-}
-
 async function fetchMetadata(titles) {
   const params = new URLSearchParams({
     action: 'query',
@@ -204,7 +162,7 @@ function toRow(candidate, page) {
 
   // Reject the three things that make a photograph unusable on a card: no free
   // licence, no resolution, or a file that is not a photograph at all.
-  if (!isAllowed(license)) return { skipped: `licence "${license || 'unstated'}"` };
+  if (!licenseOk(license)) return { skipped: `licence "${license || 'unstated'}"` };
   if (width < 900) return { skipped: `only ${width}px wide` };
 
   const photographer =

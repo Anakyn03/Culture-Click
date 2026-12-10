@@ -29,10 +29,11 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { licenseOk, loadEnv, safeUrl, stripHtml, yearOf } from './lib/commons.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = resolve(ROOT, 'data', 'states');
@@ -56,18 +57,7 @@ const KIND = typeof args.kind === 'string' ? args.kind : null;
 const PER = Math.max(1, Number(args.per) || 12);
 const PRUNE = Boolean(args.prune);
 
-function loadEnv() {
-  const path = resolve(ROOT, '.env.local');
-  if (!existsSync(path)) return {};
-  const out = {};
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    if (/^\s*#/.test(line)) continue;
-    const m = /^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (m) out[m[1]] = m[2].replace(/^["']|["']$/g, '');
-  }
-  return out;
-}
-const env = loadEnv();
+const env = loadEnv(ROOT);
 const URL_ = process.env.SUPABASE_URL || env.VITE_SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -105,9 +95,6 @@ async function api(base, params) {
 // ---------------------------------------------------------------------------
 // Licence / quality rules (shared by harvest and prune)
 // ---------------------------------------------------------------------------
-
-const LICENSES = [/^cc0/i, /^public domain/i, /^pd\b/i, /^cc[ -]by[ -]sa[ -]?\d/i, /^cc[ -]by[ -]?\d/i];
-const licenseOk = (l) => Boolean(l) && LICENSES.some((p) => p.test(l));
 
 // Files that live in a monument's category but are not photographs of it.
 const NOT_A_PHOTO = [
@@ -202,26 +189,6 @@ const NOT_A_PHOTO = [
   /\([A-Z][a-z]{2,} [a-z]{2,}\)/,
 ];
 const looksUnrelated = (title) => NOT_A_PHOTO.some((p) => p.test(title));
-
-const stripHtml = (v) =>
-  String(v ?? '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-const safeUrl = (v) => {
-  const m = /https?:\/\/[^\s"'<>]+/.exec(stripHtml(v));
-  return m ? m[0] : null;
-};
-
-const yearOf = (v) => {
-  const m = /\b(1[89]\d{2}|20\d{2})\b/.exec(stripHtml(v));
-  return m ? Number(m[1]) : null;
-};
 
 // ---------------------------------------------------------------------------
 // Does this file actually name its subject?

@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[420px] px-[clamp(18px,4vw,48px)] py-12">
+    <div className="mx-auto w-full max-w-[420px] page-x py-12">
       <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Set a new password</h2>
       <p className="mt-1 text-[0.88rem]">
         Signed in as {user.email}. Choose a password you have not used here before.
@@ -94,7 +94,7 @@ export default function ResetPasswordPage() {
 
 function Notice({ title, children }) {
   return (
-    <div className="mx-auto w-full max-w-[420px] px-[clamp(18px,4vw,48px)] py-12">
+    <div className="mx-auto w-full max-w-[420px] page-x py-12">
       <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">{title}</h2>
       <p className="mt-1 text-[0.88rem]">{children}</p>
     </div>

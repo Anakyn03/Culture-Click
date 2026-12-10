@@ -23,10 +23,11 @@
  * any VITE_-prefixed variable into the client bundle.
  */
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { loadEnv } from './lib/commons.mjs';
 import { labelize, slugify, validateAll } from './lib/validate.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,22 +39,7 @@ const CHUNK = 50;
 // Credentials
 // ---------------------------------------------------------------------------
 
-/** Minimal .env reader — avoids adding a dependency for one file. */
-function loadEnvFile() {
-  const path = resolve(ROOT, '.env.local');
-  if (!existsSync(path)) return {};
-
-  const out = {};
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    if (/^\s*#/.test(line)) continue;
-    const match = /^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (!match) continue;
-    out[match[1]] = match[2].replace(/^["']|["']$/g, '');
-  }
-  return out;
-}
-
-const fileEnv = loadEnvFile();
+const fileEnv = loadEnv(ROOT);
 const readEnv = (key) => process.env[key] || fileEnv[key];
 
 const url = readEnv('SUPABASE_URL') || readEnv('VITE_SUPABASE_URL');

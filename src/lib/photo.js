@@ -63,9 +63,25 @@ export function photoBucket(now = Date.now()) {
  * A set with one entry, and entities without a set, fall through to the lead photo.
  */
 export function photoOf(entity) {
-  const set = Array.isArray(entity?.photoSet) ? entity.photoSet.filter(Boolean) : [];
+  // The same file is often listed twice (as `photo_url` and again in `photo_set`), which
+  // made the five-day rotation land on one photograph twice in a row. One entry per file.
+  const set = Array.isArray(entity?.photoSet) ? [...new Set(entity.photoSet.filter(Boolean))] : [];
   const url = set.length > 1 ? set[photoBucket() % set.length] : entity?.photoUrl;
   return url ? { url, title: entity.photoTitle } : null;
+}
+
+/**
+ * A photograph's identity on Wikimedia: the file name alone. Two rows that point at the same
+ * file at different thumbnail widths, or with tracking parameters, are the same picture.
+ */
+export function fileKey(url) {
+  if (typeof url !== 'string' || !url) return '';
+  const name = url.split('?')[0].split('/').pop() ?? '';
+  try {
+    return decodeURIComponent(name).replace(/^\d+px-/, '');
+  } catch {
+    return name;
+  }
 }
 
 /**

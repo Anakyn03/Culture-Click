@@ -46,7 +46,7 @@ export default function AccountPage() {
 
   if (!isAuthEnabled) {
     return (
-      <div className="px-[clamp(18px,4vw,48px)] py-16 text-center">
+      <div className="page-x py-16 text-center">
         <h2 className="font-serif text-[1.4rem] text-indigo dark:text-charcoal">Accounts need a database</h2>
         <p className="mx-auto mt-2 max-w-[420px] text-[0.9rem]">{configIssue}</p>
       </div>
@@ -80,7 +80,7 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[900px] px-[clamp(18px,4vw,48px)] py-10">
+    <div className="mx-auto w-full max-w-[900px] page-x py-10">
       <div className="flex items-center gap-4">
         {avatarUrl ? (
           <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="h-14 w-14 rounded-full object-cover" />

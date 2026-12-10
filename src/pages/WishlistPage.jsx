@@ -6,6 +6,7 @@ import { entitiesKey, fetchEntities } from '../lib/atlasApi';
 import { routeFor } from '../data/atlas';
 import { photoOf } from '../lib/photo';
 import Card from '../components/Card';
+import SectionHeading from '../components/SectionHeading';
 import EmptyState from '../components/EmptyState';
 import PageSkeleton, { LoadError } from '../components/PageSkeleton';
 
@@ -59,19 +60,15 @@ export default function WishlistPage() {
 
   return (
     <div>
-      <div className="px-[clamp(18px,4vw,48px)] pb-1.5 pt-8">
-        <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Your wishlist</h2>
-        <p className="mt-1">
-          {saved.size} saved for your next trip.
-        </p>
-      </div>
+      <SectionHeading title="Your wishlist" />
+      <p className="page-x">{saved.size} saved for your next trip.</p>
 
       {items.length === 0 ? (
         <EmptyState title="Nothing to show yet">
           This list is kept in this browser until you sign in, when it syncs to your account.
         </EmptyState>
       ) : (
-        <div className="grid gap-[22px] px-[clamp(18px,4vw,48px)] py-[18px] pb-[50px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px,1fr))' }}>
+        <div className="grid gap-[22px] page-x py-[18px] pb-[50px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px,1fr))' }}>
           {items.map((item) => (
             <Card
               key={item.key}

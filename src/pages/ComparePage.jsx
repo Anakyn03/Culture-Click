@@ -63,14 +63,14 @@ export default function ComparePage() {
 
   return (
     <div>
-      <div className="px-[clamp(18px,4vw,48px)] pb-1.5 pt-8">
+      <div className="page-x pb-1.5 pt-8">
         <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Compare two states</h2>
         <p className="mt-1">
           Pick two states to see how they stack up before you commit an itinerary to one.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 px-[clamp(18px,4vw,48px)] py-5">
+      <div className="flex flex-wrap items-center gap-4 page-x py-5">
         <select
           value={aId}
           onChange={(e) => setPickedA(e.target.value)}

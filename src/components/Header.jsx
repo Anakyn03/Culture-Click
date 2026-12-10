@@ -8,7 +8,7 @@ export default function Header() {
   const { setIsDark, saved } = useApp();
 
   return (
-    <header className="sticky top-0 z-[60] flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-black/10 bg-ivory/90 px-[clamp(16px,4vw,48px)] py-2.5 backdrop-blur-md dark:border-white/10 sm:py-4">
+    <header className="sticky top-0 z-[60] flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-black/10 bg-ivory/90 page-x py-2.5 backdrop-blur-md dark:border-white/10 sm:py-4">
       <div
         role="button"
         tabIndex={0}

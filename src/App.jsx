@@ -112,7 +112,7 @@ export default function App() {
                 </Suspense>
               </main>
 
-              <footer className="mt-auto flex flex-wrap justify-between gap-4 border-t border-black/10 px-[clamp(18px,4vw,48px)] py-10 pt-10 text-[0.82rem] opacity-65 dark:border-white/10">
+              <footer className="mt-auto flex flex-wrap justify-between gap-4 border-t border-black/10 page-x py-10 pt-10 text-[0.82rem] opacity-65 dark:border-white/10">
                 <div>
                   © Culture Click — an interactive prototype. Not a booking platform; a living atlas
                   of India&apos;s culture.

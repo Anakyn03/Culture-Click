@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAtlas } from '../context/AtlasContext';
 import { useGalleryPhotos } from '../hooks/useGalleryPhotos';
+import { spreadPhotos } from '../lib/galleryApi';
 import GalleryGrid from '../components/GalleryGrid';
 
 const KIND_OPTIONS = [
@@ -51,17 +52,21 @@ export default function GalleryPage() {
     return () => clearTimeout(timer);
   }, [creditDraft, setParams]);
 
+  // Ask for more than one page: rows arrive grouped by subject, so a wider window is what
+  // lets the grid show many places instead of fifteen photographs of the same one.
   const { status, photos, total, error } = useGalleryPhotos({
     stateId: stateId || null,
     kind: kind || null,
     photographer: credit || null,
-    limit: 60,
+    limit: 240,
   });
+
+  const shown = useMemo(() => spreadPhotos(photos, 3, 60), [photos]);
 
   const filtered = Boolean(stateId || kind || credit);
 
   return (
-    <div className="px-[clamp(18px,4vw,48px)] pb-14 pt-8">
+    <div className="page-x pb-14 pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-teal">Chitrashala</div>
@@ -167,7 +172,7 @@ export default function GalleryPage() {
 
       <div className="mt-6">
         <GalleryGrid
-          photos={photos}
+          photos={shown}
           loading={status === 'loading'}
           error={error}
           columns="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"

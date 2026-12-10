@@ -5,6 +5,7 @@ import { fetchState, stateKey } from '../lib/atlasApi';
 import { photoOf } from '../lib/photo';
 import { usePosterPhoto } from '../hooks/usePosterPhoto';
 import Card from '../components/Card';
+import SectionHeading from '../components/SectionHeading';
 import PageHero from '../components/PageHero';
 import StatStrip from '../components/StatStrip';
 import PageSkeleton, { LoadError } from '../components/PageSkeleton';
@@ -60,7 +61,7 @@ export default function StatePage() {
         ].map(([key, label]) => [s.stats[key], label])}
       />
 
-      <div className="px-[clamp(18px,4vw,48px)] pb-2.5 pt-2">
+      <div className="page-x pb-2.5 pt-2">
         <div className="grid gap-9 md:grid-cols-[1.3fr_0.9fr]">
           <div>
             <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Culture &amp; identity</h2>
@@ -119,7 +120,7 @@ export default function StatePage() {
       </div>
 
       <SectionHeading title={`Districts of ${s.name}`} />
-      <div className="card-grid px-[clamp(16px,4vw,48px)] py-[16px] pb-[30px]">
+      <div className="card-grid page-x py-[16px] pb-[30px]">
         {data.districts.map((d) => (
           <Card
             key={d.id}
@@ -138,7 +139,7 @@ export default function StatePage() {
         <>
           <div className="mx-[clamp(18px,4vw,48px)] my-8 h-px bg-black/10 dark:bg-white/10" />
           <SectionHeading title={`Featured heritage in ${s.name}`} />
-          <div className="card-grid px-[clamp(16px,4vw,48px)] py-[16px] pb-[50px]">
+          <div className="card-grid page-x py-[16px] pb-[50px]">
             {featured.map(({ d, p }) => (
               <Card
                 key={p.id}
@@ -155,14 +156,6 @@ export default function StatePage() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function SectionHeading({ title }) {
-  return (
-    <div className="px-[clamp(18px,4vw,48px)] pb-1.5 pt-8">
-      <h2 className="font-serif text-[clamp(1.5rem,2.6vw,2.1rem)] text-indigo dark:text-charcoal">{title}</h2>
     </div>
   );
 }

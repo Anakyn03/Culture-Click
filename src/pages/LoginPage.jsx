@@ -24,7 +24,7 @@ export default function LoginPage() {
   if (user) return <Navigate to={next} replace />;
 
   return (
-    <div className="mx-auto w-full max-w-[440px] px-[clamp(18px,4vw,48px)] py-12">
+    <div className="mx-auto w-full max-w-[440px] page-x py-12">
       <div className="flex items-center gap-3">
         <img src="/logo-mark.png" alt="" width="44" height="44" className="h-[44px] w-[44px] object-contain" />
         <div>

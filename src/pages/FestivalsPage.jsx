@@ -32,7 +32,7 @@ export default function FestivalsPage() {
 
   return (
     <div>
-      <div className="px-[clamp(18px,4vw,48px)] pb-1.5 pt-8">
+      <div className="page-x pb-1.5 pt-8">
         <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Festival calendar</h2>
         <p className="mt-1">
           {total} catalogued festivals, month by month — when India's states and Union
@@ -41,7 +41,7 @@ export default function FestivalsPage() {
       </div>
 
       <div
-        className="grid gap-[18px] px-[clamp(18px,4vw,48px)] pb-[50px]"
+        className="grid gap-[18px] page-x pb-[50px]"
         style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px,1fr))' }}
       >
         {MONTHS.map((month) => {

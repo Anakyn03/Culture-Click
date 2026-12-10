@@ -67,7 +67,7 @@ export default function Breadcrumbs() {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="flex flex-wrap items-center gap-2 px-[clamp(18px,4vw,48px)] pt-3.5 text-[0.82rem] text-charcoal/70"
+      className="flex flex-wrap items-center gap-2 page-x pt-3.5 text-[0.82rem] text-charcoal/70"
     >
       {crumbs.map((crumb, i) => {
         const isLast = i === crumbs.length - 1;

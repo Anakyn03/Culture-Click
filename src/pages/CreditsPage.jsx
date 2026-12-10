@@ -25,7 +25,7 @@ export default function CreditsPage() {
   const photographers = new Set(state.rows.map((row) => row.photographer)).size;
 
   return (
-    <div className="px-[clamp(18px,4vw,48px)] pb-14 pt-8">
+    <div className="page-x pb-14 pt-8">
       <div className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-teal">Chitrashala</div>
       <h1 className="mt-1 font-serif text-[clamp(2rem,4vw,3rem)] leading-tight text-indigo dark:text-charcoal">
         Photo credits &amp; licences

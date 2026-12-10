@@ -124,6 +124,16 @@ body {
 .thin-scroll::-webkit-scrollbar-thumb { background: var(--color-sand); border-radius: 999px; }
 
 /* ============================================================
+   PAGE GUTTER
+
+   The same horizontal padding was written out on every page and section
+   (`px-[clamp(18px,4vw,48px)]`), which made the class strings hard to read.
+   ============================================================ */
+.page-x {
+  padding-inline: clamp(18px, 4vw, 48px);
+}
+
+/* ============================================================
    RESPONSIVE CARD GRID
 
    Kept as a plain class because it is used on six pages and reads more

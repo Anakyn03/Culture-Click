@@ -6,6 +6,7 @@ import { districtIn } from '../data/atlas';
 import { photoOf } from '../lib/photo';
 import { usePosterPhoto } from '../hooks/usePosterPhoto';
 import Card from '../components/Card';
+import SectionHeading from '../components/SectionHeading';
 import PageHero from '../components/PageHero';
 import NumberedGrid from '../components/NumberedGrid';
 import EmptyState from '../components/EmptyState';
@@ -60,12 +61,10 @@ export default function DistrictPage() {
         }
       />
 
-      <div className="px-[clamp(18px,4vw,48px)] pb-1.5 pt-8">
-        <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Famous places</h2>
-      </div>
+      <SectionHeading title="Famous places" />
 
       {d.places.length ? (
-        <div className="card-grid px-[clamp(16px,4vw,48px)] py-[16px] pb-[30px]">
+        <div className="card-grid page-x py-[16px] pb-[30px]">
           {d.places.map((p) => (
             <Card
               key={p.id}
@@ -87,17 +86,13 @@ export default function DistrictPage() {
       )}
 
       <div className="mx-[clamp(18px,4vw,48px)] my-8 h-px bg-black/10 dark:bg-white/10" />
-      <div className="px-[clamp(18px,4vw,48px)] pb-1.5">
-        <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Local experiences</h2>
-      </div>
-      <NumberedGrid items={EXPERIENCES} className="px-[clamp(18px,4vw,48px)] pb-10" />
+      <SectionHeading title="Local experiences" top="none" />
+      <NumberedGrid items={EXPERIENCES} className="page-x pb-10" />
 
       {siblingDistricts.length > 0 && (
-        <div className="px-[clamp(18px,4vw,48px)] pb-10">
-          <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">
-            Other districts in {s.name}
-          </h2>
-          <div className="mt-4 flex flex-wrap gap-2">
+        <div className="pb-10">
+          <SectionHeading title={`Other districts in ${s.name}`} top="none" />
+          <div className="page-x mt-4 flex flex-wrap gap-2">
             <Link
               to={`/state/${s.id}`}
               className="rounded-full bg-sand px-4 py-2.5 text-[0.82rem] font-bold transition-colors hover:bg-teal hover:text-white"

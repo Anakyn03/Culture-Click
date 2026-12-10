@@ -153,7 +153,7 @@ export default function PlacePage() {
       />
 
       <Tabs
-        className="px-[clamp(18px,4vw,48px)] pb-4 pt-4"
+        className="page-x pb-4 pt-4"
         tabs={TABS}
         value={activeTab}
         onChange={setActiveTab}
@@ -188,7 +188,7 @@ export default function PlacePage() {
             </div>
           </div>
 
-          <div className="px-[clamp(18px,4vw,48px)] pb-1.5">
+          <div className="page-x pb-1.5">
             <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Stories &amp; legends</h2>
             <div className="mt-3 rounded-2xl border border-black/10 bg-surface p-[18px] shadow-[0_2px_8px_rgba(31,58,95,0.06)] dark:border-white/10">
               <ul className="list-none space-y-3">
@@ -218,7 +218,7 @@ export default function PlacePage() {
             <>
               <SectionHeading title="More like this across India" />
               <div
-                className="thin-scroll flex gap-4 overflow-x-auto px-[clamp(18px,4vw,48px)] pb-4"
+                className="thin-scroll flex gap-4 overflow-x-auto page-x pb-4"
                 style={{ scrollSnapType: 'x proximity' }}
               >
                 {data.related.map((rel) => (
@@ -241,7 +241,7 @@ export default function PlacePage() {
 
           <SectionHeading title="Hidden gems nearby" />
           <div
-            className="thin-scroll flex gap-4 overflow-x-auto px-[clamp(18px,4vw,48px)] pb-8 pt-4"
+            className="thin-scroll flex gap-4 overflow-x-auto page-x pb-8 pt-4"
             style={{ scrollSnapType: 'x proximity' }}
           >
             {p.hiddenGems.map((gem, i) => (
@@ -262,7 +262,7 @@ export default function PlacePage() {
       )}
 
       {activeTab === 'history' && (
-        <TabPanel id="history" idPrefix="tab" className="px-[clamp(18px,4vw,48px)] pb-10">
+        <TabPanel id="history" idPrefix="tab" className="page-x pb-10">
           <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">The story</h2>
           <p className="mt-2.5">{p.history}</p>
 
@@ -285,14 +285,14 @@ export default function PlacePage() {
       {activeTab === 'food' && (
         <TabPanel id="food" idPrefix="tab">
           <SectionHeading title="Local food to try" compact />
-          <NumberedGrid items={p.food} className="px-[clamp(18px,4vw,48px)] pb-3" />
+          <NumberedGrid items={p.food} className="page-x pb-3" />
           <SectionHeading title="Experiences here" compact />
-          <NumberedGrid items={p.experiences} className="px-[clamp(18px,4vw,48px)] pb-10" />
+          <NumberedGrid items={p.experiences} className="page-x pb-10" />
         </TabPanel>
       )}
 
       {activeTab === 'travel' && (
-        <TabPanel id="travel" idPrefix="tab" className="px-[clamp(18px,4vw,48px)] pb-10">
+        <TabPanel id="travel" idPrefix="tab" className="page-x pb-10">
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-6">
               <WeatherWidget lat={p.lat} lng={p.lng} placeName={p.name} />
@@ -319,7 +319,7 @@ export default function PlacePage() {
       )}
 
       {activeTab === 'gallery' && (
-        <TabPanel id="gallery" idPrefix="tab" className="px-[clamp(18px,4vw,48px)] pb-10">
+        <TabPanel id="gallery" idPrefix="tab" className="page-x pb-10">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-serif text-[1.4rem] text-indigo dark:text-charcoal">
@@ -353,7 +353,7 @@ export default function PlacePage() {
       />
 
       <div className="mx-[clamp(18px,4vw,48px)] my-8 h-px bg-black/10 dark:bg-white/10" />
-      <div className="px-[clamp(18px,4vw,48px)] pb-10">
+      <div className="page-x pb-10">
         <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">Keep going</h2>
 
         {/*
@@ -422,7 +422,7 @@ export default function PlacePage() {
 
 function SectionHeading({ title, compact = false }) {
   return (
-    <div className={`px-[clamp(18px,4vw,48px)] pb-1.5 ${compact ? '' : 'pt-8'}`}>
+    <div className={`page-x pb-1.5 ${compact ? '' : 'pt-8'}`}>
       <h2 className="font-serif text-[1.5rem] text-indigo dark:text-charcoal">{title}</h2>
     </div>
   );

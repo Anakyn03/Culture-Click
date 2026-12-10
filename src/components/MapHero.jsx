@@ -36,7 +36,7 @@ export default function MapHero() {
   }
 
   return (
-    <section className="relative overflow-hidden px-[clamp(18px,4vw,48px)] pb-2.5 pt-[52px] text-center">
+    <section className="relative overflow-hidden page-x pb-2.5 pt-[52px] text-center">
       <div className="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-saffron">A living atlas</div>
       <h1 className="mx-auto mt-1 max-w-[820px] font-serif text-[clamp(2.1rem,4.6vw,3.6rem)] text-indigo dark:text-charcoal">
         Journey through India, one story at a time.
